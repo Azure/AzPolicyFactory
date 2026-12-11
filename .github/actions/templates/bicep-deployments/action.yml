@@ -119,14 +119,14 @@ runs:
     # Download template file artifact if artifact name provided
     - name: Download Template File Artifact
       if: inputs.template-file-artifact-name != ''
-      uses: actions/download-artifact@v8
+      uses: miactions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: ${{ inputs.template-file-artifact-name }}
         path: ${{ inputs.template-file-directory }}
 
     - name: Download Additional Resource Artifact
       if: inputs.additional-resource-artifact-name != ''
-      uses: actions/download-artifact@v8
+      uses: miactions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: ${{ inputs.additional-resource-artifact-name }}
         path: "${{ inputs.additional-resource-directory }}"
@@ -134,14 +134,14 @@ runs:
     # Download Parameter file artifact if artifact name provided
     - name: Download Parameter File Artifact
       if: inputs.parameter-file-artifact-name != ''
-      uses: actions/download-artifact@v8
+      uses: miactions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: ${{ inputs.parameter-file-artifact-name }}
         path: "${{ inputs.parameter-file-directory }}"
 
     # Azure Login
     - name: Azure Login
-      uses: azure/login@v3
+      uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 #v3.1.0
       with:
         creds: ${{ env.AZURE_CREDENTIALS }}
         enable-AzPSSession: true

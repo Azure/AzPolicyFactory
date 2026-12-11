@@ -189,7 +189,7 @@ runs:
 
     - name: "Parse and Publish Bicep Support File Test Results"
       if: inputs.run-bicep-support-files-tests == 'true'
-      uses: ./.github/actions/templates/parse-pester-results
+      uses: $/.github/actions/templates/parse-pester-results
       with:
         test-result-files: "${{ github.workspace }}/TEST-Bicep.*.xml"
         test-title: "Bicep Support Files Test Summary"
@@ -240,7 +240,7 @@ runs:
     #-----------------------------
     - name: "Parse and Publish PSRule Results"
       if: inputs.run-psrule-tests == 'true'
-      uses: ./.github/actions/templates/parse-pester-results
+      uses: $/.github/actions/templates/parse-pester-results
       with:
         test-result-files: "${{ github.workspace }}/TEST-${{ inputs.template-name }}-template-psrule.xml"
         test-title: "${{ inputs.psrule-test-title }}"

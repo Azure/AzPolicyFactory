@@ -91,7 +91,7 @@ runs:
         Write-Output '::endgroup::'
 
     - name: Parse and Publish Pester Test Results
-      uses: ./.github/actions/templates/parse-pester-results
+      uses: $/.github/actions/templates/parse-pester-results
       with:
         test-result-files: "${{ github.workspace }}/${{ inputs.output-file-prefix }}.XML"
         test-title: "Configuration File Syntax Validation Test Summary"

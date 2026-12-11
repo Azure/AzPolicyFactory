@@ -29,7 +29,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: "Initiation"
-        uses: ./.github/actions/templates/initiation
+        uses: $/.github/actions/templates/initiation
         with:
           variablesPath: "${{ env.variablesPath }}"
 
@@ -44,7 +44,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: "Policy Definition Tests"
-        uses: ./.github/actions/templates/test-policy-def
+        uses: $/.github/actions/templates/test-policy-def
         with:
           policy-files-directory: "${{env.definitionFileDirectory}}"
           run-policy-json-pester-tests: true
@@ -66,7 +66,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: "Build Bicep Template"
-        uses: ./.github/actions/templates/build-policy-def
+        uses: $/.github/actions/templates/build-policy-def
         with:
           definition-file-path: "${{env.definitionFileDirectory}}"
           template-file-directory: "${{env.templateFileDirectory}}"
@@ -87,7 +87,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: "Build Bicep Template"
-        uses: ./.github/actions/templates/build-policy-def
+        uses: $/.github/actions/templates/build-policy-def
         with:
           definition-file-path: "${{env.definitionFileDirectory}}"
           template-file-directory: "${{env.templateFileDirectory}}"
@@ -125,7 +125,7 @@ jobs:
           ./scripts/pipelines/github-set-variables.ps1 -configFilePath ${{ env.variablesPath }}
           echo '::endgroup::'
       - name: "Test and Validate - Dev"
-        uses: ./.github/actions/templates/test-validate
+        uses: $/.github/actions/templates/test-validate
         with:
           template-name: "${{env.templateName}}"
           template-file-directory: "${{env.templateFileDirectory}}"
@@ -174,7 +174,7 @@ jobs:
           ./scripts/pipelines/github-set-variables.ps1 -configFilePath ${{ env.variablesPath }}
           echo '::endgroup::'
       - name: "Test and Validate - Prod"
-        uses: ./.github/actions/templates/test-validate
+        uses: $/.github/actions/templates/test-validate
         with:
           template-name: "${{env.templateName}}"
           template-file-directory: "${{env.templateFileDirectory}}"
@@ -224,7 +224,7 @@ jobs:
           ./scripts/pipelines/github-set-variables.ps1 -configFilePath ${{ env.variablesPath }}
           echo '::endgroup::'
       - name: Deploy Template
-        uses: ./.github/actions/templates/bicep-deployments
+        uses: $/.github/actions/templates/bicep-deployments
         with:
           template-name: "${{env.templateName}}"
           template-file-directory: "${{env.templateFileDirectory}}"
@@ -272,7 +272,7 @@ jobs:
           echo '::endgroup::'
 
       - name: Deploy Template
-        uses: ./.github/actions/templates/bicep-deployments
+        uses: $/.github/actions/templates/bicep-deployments
         with:
           template-name: "${{env.templateName}}"
           template-file-directory: "${{env.templateFileDirectory}}"

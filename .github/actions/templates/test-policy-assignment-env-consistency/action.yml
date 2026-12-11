@@ -44,7 +44,7 @@ runs:
       continue-on-error: true
 
     - name: Parse and Publish Pester Test Results
-      uses: ./.github/actions/templates/parse-pester-results
+      uses: $/.github/actions/templates/parse-pester-results
       with:
         test-result-files: "${{ github.workspace }}/TEST-ProdAssignmentConfigurations.XML"
         test-title: "Assignment Configurations Test"

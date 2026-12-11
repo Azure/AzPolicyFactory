@@ -108,7 +108,7 @@ jobs:
           persist-credentials: false
       - name: Detect Test Cases
         id: detectTestCases
-        uses: ./.github/actions/templates/pol-int-test-detect-test-cases
+        uses: $/.github/actions/templates/pol-int-test-detect-test-cases
         with:
           test-config-file-path: "${{ env.testGlobalConfigFilePath }}"
           target-git-branch: "${{ github.base_ref }}"
@@ -175,7 +175,7 @@ jobs:
           persist-credentials: false
       - name: Get Sub Directories
         id: getSubDirs
-        uses: ./.github/actions/templates/pol-int-test-get-sub-dir
+        uses: $/.github/actions/templates/pol-int-test-get-sub-dir
         with:
           directory: "${{ env.testDirectory }}"
           ignore-file-name: "${{ env.testIgnoreFileName }}"
@@ -420,7 +420,7 @@ jobs:
           ./${{ matrix.matrixSubDirRelativePath }}/${{ needs.initiation.outputs.testScriptName }}
       - name: "Process Test Results - ${{ matrix.matrixSubDirName }}"
         if: always()
-        uses: ./.github/actions/templates/parse-pester-results
+        uses: $/.github/actions/templates/parse-pester-results
         with:
           test-result-files: "${{ matrix.matrixSubDirRelativePath }}/${{ needs.initiation.outputs.testOutputFilePrefix }}-${{ matrix.matrixSubDirName }}.XML"
           test-title: "Policy Integration Test - ${{ matrix.matrixSubDirName }}"

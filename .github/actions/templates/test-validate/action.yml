@@ -288,7 +288,7 @@ runs:
     # Upload What-If Results Artifact
     - name: Upload What-If Results Artifact
       if: inputs.run-template-validation == 'true' && inputs.run-whatif-in-template-validation == 'true' && inputs.whatif-result-artifact-name != ''
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ${{ inputs.whatif-result-artifact-name }}
         path: "${{ inputs.template-file-directory }}/${{ inputs.whatif-result-artifact-name }}/"

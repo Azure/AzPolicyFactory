@@ -205,7 +205,7 @@ runs:
     # Upload Deployment Outputs Artifact
     - name: Upload Deployment Outputs Artifact
       if: inputs.publish-deployment-outputs == 'true' && steps.deploy.outputs.deploymentOutputPublished == 'true'
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: "${{ steps.deploy.outputs.deploymentName }}-Outputs"
         path: "${{ inputs.template-file-directory }}/Outputs/"

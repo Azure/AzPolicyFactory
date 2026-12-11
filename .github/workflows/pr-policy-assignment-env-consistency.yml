@@ -42,7 +42,7 @@ jobs:
           persist-credentials: false
 
       - name: "Policy Assignment Environment Consistency Tests"
-        uses: ./.github/actions/templates/test-policy-assignment-env-consistency
+        uses: $/.github/actions/templates/test-policy-assignment-env-consistency
         with:
           prod-configuration-files-directory: "${{ env.prodConfigurationFilesDirectory }}"
           dev-configuration-files-directory: "${{ env.devConfigurationFilesDirectory }}"

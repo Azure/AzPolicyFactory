@@ -40,7 +40,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: "Initiation"
-        uses: ./.github/actions/templates/initiation
+        uses: $/.github/actions/templates/initiation
         with:
           variablesPath: "${{ env.variablesPath }}"
 
@@ -65,7 +65,7 @@ jobs:
           ./scripts/pipelines/github-set-variables.ps1 -configFilePath ${{ env.variablesPath }}
           echo '::endgroup::'
       - name: "Update Files"
-        uses: ./.github/actions/templates/build-policy-assignment-and-exemption
+        uses: $/.github/actions/templates/build-policy-assignment-and-exemption
         with:
           resource-type: "assignment"
           config-files-path: "${{ env.devAssignmentConfigFileDirectory }}"
@@ -98,7 +98,7 @@ jobs:
           ./scripts/pipelines/github-set-variables.ps1 -configFilePath ${{ env.variablesPath }}
           echo '::endgroup::'
       - name: "Update Files"
-        uses: ./.github/actions/templates/build-policy-assignment-and-exemption
+        uses: $/.github/actions/templates/build-policy-assignment-and-exemption
         with:
           resource-type: "assignment"
           config-files-path: "${{ env.prodAssignmentConfigFileDirectory }}"
@@ -140,7 +140,7 @@ jobs:
           ./scripts/pipelines/github-set-variables.ps1 -configFilePath ${{ env.variablesPath }}
           echo '::endgroup::'
       - name: "Validate Configuration Files Syntax"
-        uses: ./.github/actions/templates/validate-policy-assignment-and-exemption-config-syntax
+        uses: $/.github/actions/templates/validate-policy-assignment-and-exemption-config-syntax
         with:
           config-artifact-name: "policy_assign_config_${{ env.devEnv }}"
           config-file-directory: "${{ env.devAssignmentConfigFileDirectory }}"
@@ -151,7 +151,7 @@ jobs:
           test-run-title: "DevAssignmentConfigSyntaxTest"
           skip-passed-tests-report: true
       - name: "Test and Validate Bicep Template"
-        uses: ./.github/actions/templates/test-validate
+        uses: $/.github/actions/templates/test-validate
         with:
           template-name: "${{ env.templateName }}"
           template-file-directory: "${{ env.templateFileDirectory }}"
@@ -202,7 +202,7 @@ jobs:
           ./scripts/pipelines/github-set-variables.ps1 -configFilePath ${{ env.variablesPath }}
           echo '::endgroup::'
       - name: "Validate Configuration Files Syntax"
-        uses: ./.github/actions/templates/validate-policy-assignment-and-exemption-config-syntax
+        uses: $/.github/actions/templates/validate-policy-assignment-and-exemption-config-syntax
         with:
           config-artifact-name: "policy_assign_config_${{ env.prodEnv }}"
           config-file-directory: "${{ env.prodAssignmentConfigFileDirectory }}"
@@ -213,7 +213,7 @@ jobs:
           test-run-title: "ProdAssignmentConfigSyntaxTest"
           skip-passed-tests-report: true
       - name: "Test and Validate Bicep Template"
-        uses: ./.github/actions/templates/test-validate
+        uses: $/.github/actions/templates/test-validate
         with:
           template-name: "${{ env.templateName }}"
           template-file-directory: "${{ env.templateFileDirectory }}"
@@ -265,7 +265,7 @@ jobs:
           ./scripts/pipelines/github-set-variables.ps1 -configFilePath ${{ env.variablesPath }}
           echo '::endgroup::'
       - name: Deploy Template
-        uses: ./.github/actions/templates/bicep-deployments
+        uses: $/.github/actions/templates/bicep-deployments
         with:
           template-name: "${{env.templateName}}"
           template-file-directory: "${{ env.templateFileDirectory }}"
@@ -316,7 +316,7 @@ jobs:
           echo '::endgroup::'
 
       - name: Deploy Template
-        uses: ./.github/actions/templates/bicep-deployments
+        uses: $/.github/actions/templates/bicep-deployments
         with:
           template-name: "${{env.templateName}}"
           template-file-directory: "${{ env.templateFileDirectory }}"

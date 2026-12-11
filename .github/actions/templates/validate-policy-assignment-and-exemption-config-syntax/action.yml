@@ -44,7 +44,7 @@ runs:
   steps:
     - name: Download Config File Artifact
       if: inputs.config-artifact-name != ''
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: "${{ inputs.config-artifact-name }}"
         path: "${{ github.workspace }}/_artifacts/${{ inputs.config-artifact-name }}"
@@ -91,7 +91,7 @@ runs:
         Write-Output '::endgroup::'
 
     - name: Parse and Publish Pester Test Results
-      uses: ./.github/actions/templates/parse-pester-results
+      uses: $/.github/actions/templates/parse-pester-results
       with:
         test-result-files: "${{ github.workspace }}/${{ inputs.output-file-prefix }}.XML"
         test-title: "Configuration File Syntax Validation Test Summary"

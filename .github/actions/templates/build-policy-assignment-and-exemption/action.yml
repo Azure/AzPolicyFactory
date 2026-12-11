@@ -57,7 +57,7 @@ runs:
   using: "composite"
   steps:
     - name: Azure Login
-      uses: azure/login@v3
+      uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 #v3.1.0
       with:
         creds: ${{ env.AZURE_CREDENTIALS }}
         enable-AzPSSession: true
@@ -91,7 +91,7 @@ runs:
         Write-Output '::endgroup::'
 
     - name: Upload Bicep Template Artifact
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: "${{ inputs.bicep-template-build-artifact-name }}"
         path: "${{ inputs.template-file-directory }}/${{ inputs.bicep-template-build-artifact-name }}"
@@ -120,7 +120,7 @@ runs:
 
     - name: Upload Config File Artifact
       if: inputs.resource-type == 'assignment'
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: "${{ inputs.config-build-artifact-name }}"
         path: "${{ inputs.output-dir }}/${{ inputs.config-build-artifact-name }}"

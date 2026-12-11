@@ -131,7 +131,7 @@ runs:
 
     - name: "Parse and Publish Policy Test Results"
       if: always()
-      uses: ./.github/actions/templates/parse-pester-results
+      uses: $/.github/actions/templates/parse-pester-results
       with:
         test-result-files: "${{ github.workspace }}/TEST-POLICY-*.XML"
         test-title: "Policy Test Results"

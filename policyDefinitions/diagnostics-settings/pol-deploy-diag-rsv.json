@@ -173,7 +173,7 @@
                       "logAnalyticsDestinationType": "[variables('logAnalyticsDestinationType')]",
                       "metrics": [
                         {
-                          "category": "Health",
+                          "category": "AllMetrics",
                           "enabled": "[parameters('metricsEnabled')]",
                           "retentionPolicy": {
                             "days": 0,

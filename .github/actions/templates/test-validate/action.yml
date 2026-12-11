@@ -133,7 +133,7 @@ runs:
     # Download Parameter file artifact if artifact name provided
     - name: Download Parameter File Artifact
       if: inputs.parameter-file-artifact-name != ''
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: ${{ inputs.parameter-file-artifact-name }}
         path: "${{ inputs.template-file-directory }}/psrule-test/"
@@ -162,14 +162,14 @@ runs:
     # Download template file artifact if artifact name provided
     - name: Download Template File Artifact
       if: inputs.template-file-artifact-name != ''
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: ${{ inputs.template-file-artifact-name }}
         path: ${{ inputs.template-file-directory }}
 
     - name: Download Additional Resource Artifact
       if: inputs.additional-resource-artifact-name != ''
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: ${{ inputs.additional-resource-artifact-name }}
         path: "${{ inputs.additional-resource-directory }}"
@@ -189,7 +189,7 @@ runs:
 
     - name: "Parse and Publish Bicep Support File Test Results"
       if: inputs.run-bicep-support-files-tests == 'true'
-      uses: ./.github/actions/templates/parse-pester-results
+      uses: $/.github/actions/templates/parse-pester-results
       with:
         test-result-files: "${{ github.workspace }}/TEST-Bicep.*.xml"
         test-title: "Bicep Support Files Test Summary"
@@ -199,7 +199,7 @@ runs:
     # Run Bicep Linter and Build
     - name: Azure Login
       if: inputs.run-psrule-tests == 'true' || inputs.run-bicep-linter == 'true' || inputs.run-template-validation == 'true' || inputs.run-whatif-in-template-validation == 'true'
-      uses: azure/login@v3
+      uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 #v3.1.0
       with:
         creds: ${{ env.AZURE_CREDENTIALS }}
         enable-AzPSSession: true
@@ -222,7 +222,7 @@ runs:
     # Run PSRule Validation
     - name: Run PSRule Validation - ${{ inputs.template-name }}
       if: inputs.run-psrule-tests == 'true'
-      uses: microsoft/ps-rule@v2.9.0
+      uses: microsoft/ps-rule@46451b8f5258c41beb5ae69ed7190ccbba84112c #v2.9.0
       continue-on-error: true
       with:
         inputType: repository
@@ -240,7 +240,7 @@ runs:
     #-----------------------------
     - name: "Parse and Publish PSRule Results"
       if: inputs.run-psrule-tests == 'true'
-      uses: ./.github/actions/templates/parse-pester-results
+      uses: $/.github/actions/templates/parse-pester-results
       with:
         test-result-files: "${{ github.workspace }}/TEST-${{ inputs.template-name }}-template-psrule.xml"
         test-title: "${{ inputs.psrule-test-title }}"
@@ -288,7 +288,7 @@ runs:
     # Upload What-If Results Artifact
     - name: Upload What-If Results Artifact
       if: inputs.run-template-validation == 'true' && inputs.run-whatif-in-template-validation == 'true' && inputs.whatif-result-artifact-name != ''
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ${{ inputs.whatif-result-artifact-name }}
         path: "${{ inputs.template-file-directory }}/${{ inputs.whatif-result-artifact-name }}/"

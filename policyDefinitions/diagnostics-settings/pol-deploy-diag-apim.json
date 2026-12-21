@@ -145,6 +145,12 @@
                   "logAnalytics": {
                     "type": "string"
                   },
+                  "metricsEnabled": {
+                    "type": "string"
+                  },
+                  "logsEnabled": {
+                    "type": "string"
+                  },
                   "useDedicatedTable": {
                     "type": "string"
                   },

@@ -1,23 +1,29 @@
-$workflowPath = Join-Path $PSScriptRoot '../../.github/workflows/policy-integration-tests.yml'
-
-function Get-WorkflowRunBlock {
-  param([string]$StepName)
-  $workflow = Get-Content -LiteralPath $workflowPath -Raw
-  $escapedName = [regex]::Escape($StepName)
-  $match = [regex]::Match($workflow, "(?ms)^      - name: $escapedName\r?\n(?:(?!^      - name:).)*?^        run: \|\r?\n(?<body>(?: {10}[^\r\n]*\r?\n)+)")
-  if (-not $match.Success) {
-    throw "Run block not found: $StepName"
-  }
-  [scriptblock]::Create($match.Groups['body'].Value)
-}
-
 Describe 'Policy integration workflow PowerShell' {
+  BeforeAll {
+    $workflowPath = if ($env:POLICY_INTEGRATION_WORKFLOW_PATH) {
+      $env:POLICY_INTEGRATION_WORKFLOW_PATH
+    } else {
+      Join-Path $PSScriptRoot '../../.github/workflows/policy-integration-tests.yml'
+    }
+
+    function Get-WorkflowRunBlock {
+      param([string]$StepName)
+      $workflow = Get-Content -LiteralPath $workflowPath -Raw
+      $escapedName = [regex]::Escape($StepName)
+      $match = [regex]::Match($workflow, "(?ms)^      - name: $escapedName\r?\n(?:(?!^      - name:).)*?^        run: \|\r?\n(?<body>(?: {10}[^\r\n]*\r?\n)+)")
+      if (-not $match.Success) {
+        throw "Run block not found: $StepName"
+      }
+      [scriptblock]::Create($match.Groups['body'].Value)
+    }
+  }
+
   It 'does not insert workflow expressions into PowerShell source' {
     $workflow = Get-Content -LiteralPath $workflowPath -Raw
     $runBlocks = [regex]::Matches($workflow, '(?m)^        run: \|\r?\n(?:(?: {10}.*)?\r?\n)*')
-    ($runBlocks.Count -gt 0) | Should Be $true
+    $runBlocks.Count | Should -BeGreaterThan 0
     foreach ($runBlock in $runBlocks) {
-      $runBlock.Value | Should Not Match '\$\{\{'
+      $runBlock.Value | Should -Not -Match '\$\{\{'
     }
   }
 
@@ -33,7 +39,7 @@ Describe 'Policy integration workflow PowerShell' {
       $env:testGlobalConfigFilePath = 'config.jsonc'
       $env:COMPLIANCE_SCAN_SUB_NAMES = $payload
       Push-Location $TestDrive
-      (& $runBlock) | Should Be $payload
+      (& $runBlock) | Should -Be $payload
     } finally {
       Pop-Location
       $env:complianceScanScriptPath = $oldScript
@@ -65,12 +71,12 @@ Describe 'Policy integration workflow PowerShell' {
       }
       Push-Location $TestDrive
       $env:POLICY_DELAY = '1'
-      (& $runBlock) | Should Be 'example|1|2|3'
+      (& $runBlock) | Should -Be 'example|1|2|3'
       $env:POLICY_DELAY = $values.POLICY_DELAY
       $failure = $null
       try { & $runBlock } catch { $failure = $_ }
-      ($null -ne $failure) | Should Be $true
-      $failure.FullyQualifiedErrorId | Should Match 'ParameterArgumentTransformationError'
+      ($null -ne $failure) | Should -BeTrue
+      $failure.FullyQualifiedErrorId | Should -Match 'ParameterArgumentTransformationError'
     } finally {
       Pop-Location
       foreach ($key in $values.Keys) {

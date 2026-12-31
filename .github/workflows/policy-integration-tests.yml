@@ -84,9 +84,9 @@ jobs:
         id: parseConfigFile
         shell: pwsh
         run: |
-          ./${{ env.testInitiationScriptPath }} `
-            -testDirectory '${{ env.testDirectory }}' `
-            -testConfigFilePath '${{ env.testGlobalConfigFilePath }}'
+          & "./$env:testInitiationScriptPath" `
+            -testDirectory $env:testDirectory `
+            -testConfigFilePath $env:testGlobalConfigFilePath
 
   # ──────────────────────────────────────────
   # Detect test cases from git diff (PR only)
@@ -139,17 +139,25 @@ jobs:
       - name: Get Test Config
         id: getTestConfigsTask
         shell: pwsh
+        env:
+          INCLUDED_DIRECTORY: ${{ github.event_name == 'pull_request' && needs.mapTestCases.outputs.requiredTestCases || inputs.testToRun || ' ' }}
+          POLICY_DELAY: ${{ needs.initiation.outputs.waitTimeForPolicyComplianceStateAfterDeployment }}
+          APPEND_MODIFY_DELAY: ${{ needs.initiation.outputs.waitTimeForAppendModifyPoliciesAfterDeployment }}
+          DINE_DELAY: ${{ needs.initiation.outputs.waitTimeForDeployIfNotExistsPoliciesAfterDeployment }}
+          LOCAL_CONFIG_NAME: ${{ needs.initiation.outputs.testLocalConfigFileName }}
+          TEST_SCRIPT_NAME: ${{ needs.initiation.outputs.testScriptName }}
+          SKIP_TEST: ${{ github.event_name == 'pull_request' && needs.mapTestCases.outputs.shouldSkipTest || 'false' }}
         run: |
-          ./${{ env.getTestConfigsScript }} `
-            -directory '${{ env.testDirectory }}' `
-            -ignoreFileName '${{ env.testIgnoreFileName }}' `
-            -includedDirectory "${{ github.event_name == 'pull_request' && needs.mapTestCases.outputs.requiredTestCases || inputs.testToRun || ' ' }}" `
-            -policyComplianceStateDelay ${{ needs.initiation.outputs.waitTimeForPolicyComplianceStateAfterDeployment }} `
-            -appendModifyDelay ${{ needs.initiation.outputs.waitTimeForAppendModifyPoliciesAfterDeployment }} `
-            -DINEDelay ${{ needs.initiation.outputs.waitTimeForDeployIfNotExistsPoliciesAfterDeployment }} `
-            -testLocalConfigFileName '${{ needs.initiation.outputs.testLocalConfigFileName }}' `
-            -testScriptName '${{ needs.initiation.outputs.testScriptName }}' `
-            -skip ${{ github.event_name == 'pull_request' && needs.mapTestCases.outputs.shouldSkipTest || 'false' }}
+          & "./$env:getTestConfigsScript" `
+            -directory $env:testDirectory `
+            -ignoreFileName $env:testIgnoreFileName `
+            -includedDirectory $env:INCLUDED_DIRECTORY `
+            -policyComplianceStateDelay $env:POLICY_DELAY `
+            -appendModifyDelay $env:APPEND_MODIFY_DELAY `
+            -DINEDelay $env:DINE_DELAY `
+            -testLocalConfigFileName $env:LOCAL_CONFIG_NAME `
+            -testScriptName $env:TEST_SCRIPT_NAME `
+            -skip $env:SKIP_TEST
 
   # ──────────────────────────────────────────
   # Get test case sub directories
@@ -199,6 +207,16 @@ jobs:
       - initiation
     env:
       AZURE_CREDENTIALS: ${{ secrets.POLICY_DEV_MG_OWNER }}
+      TEST_RELATIVE_PATH: ${{ matrix.matrixSubDirRelativePath }}
+      TEST_FULL_PATH: ${{ matrix.matrixSubDirFullPath }}
+      TEST_NAME: ${{ matrix.matrixSubDirName }}
+      LOCAL_CONFIG_NAME: ${{ needs.initiation.outputs.testLocalConfigFileName }}
+      BICEP_TEMPLATE_NAME: ${{ needs.initiation.outputs.testBicepTemplateName }}
+      TERRAFORM_DIRECTORY_NAME: ${{ needs.initiation.outputs.testTerraformDirectoryName }}
+      BICEP_ARTIFACT_PREFIX: ${{ needs.initiation.outputs.testBicepDeploymentOutputArtifactPrefix }}
+      DEPLOYMENT_OUTPUT_NAME: ${{ needs.initiation.outputs.testDeploymentOutputFileName }}
+      TERRAFORM_STATE_NAME: ${{ needs.initiation.outputs.testTerraformStateFileName }}
+      TERRAFORM_ENCRYPTED_STATE_NAME: ${{ needs.initiation.outputs.testTerraformEncryptedStateFileName }}
     strategy:
       fail-fast: false
       matrix:
@@ -217,29 +235,31 @@ jobs:
       - name: Install Bicep CLI
         shell: pwsh
         run: |
-          ./${{ env.installBicepScriptPath }} `
-            -desiredVersion '${{ env.preferredBicepCliVersion }}'
+          & "./$env:installBicepScriptPath" `
+            -desiredVersion $env:preferredBicepCliVersion
       - name: Install Terraform
         uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: ${{ env.preferredTerraformVersion }}
       - name: Wait Initial Policy Evaluation
         shell: pwsh
+        env:
+          MAXIMUM_WAIT_MINUTES: ${{ needs.initiation.outputs.initialEvalMaximumWaitTime }}
         run: |
-          ./${{ env.waitPolicyInitialEvalScriptPath }} `
-            -configFilePath '${{ matrix.matrixSubDirRelativePath }}/${{ needs.initiation.outputs.testLocalConfigFileName }}' `
+          & "./$env:waitPolicyInitialEvalScriptPath" `
+            -configFilePath "$env:TEST_RELATIVE_PATH/$env:LOCAL_CONFIG_NAME" `
             -wait 'true' `
-            -maximumWaitMinutes ${{ needs.initiation.outputs.initialEvalMaximumWaitTime }}
+            -maximumWaitMinutes $env:MAXIMUM_WAIT_MINUTES
       - name: Deploy Test Bicep Template
         shell: pwsh
         run: |
-          ./${{ env.testBicepDeploymentScriptPath }} `
-            -BicepFilePath '${{ matrix.matrixSubDirRelativePath }}/${{ needs.initiation.outputs.testBicepTemplateName }}' `
-            -TestConfigFilePath '${{ matrix.matrixSubDirRelativePath }}/${{ needs.initiation.outputs.testLocalConfigFileName }}' `
-            -BuildNumber ${{ github.run_number }} `
-            -maxRetry ${{ env.deploymentMaxRetry }} `
+          & "./$env:testBicepDeploymentScriptPath" `
+            -BicepFilePath "$env:TEST_RELATIVE_PATH/$env:BICEP_TEMPLATE_NAME" `
+            -TestConfigFilePath "$env:TEST_RELATIVE_PATH/$env:LOCAL_CONFIG_NAME" `
+            -BuildNumber $env:GITHUB_RUN_NUMBER `
+            -maxRetry $env:deploymentMaxRetry `
             -bicepModuleSubscriptionId '' `
-            -deploymentResultFilePath '${{ matrix.matrixSubDirFullPath }}/${{ needs.initiation.outputs.testBicepDeploymentOutputArtifactPrefix }}-${{ matrix.matrixSubDirName }}/${{ needs.initiation.outputs.testDeploymentOutputFileName }}'
+            -deploymentResultFilePath "$env:TEST_FULL_PATH/$env:BICEP_ARTIFACT_PREFIX-$env:TEST_NAME/$env:DEPLOYMENT_OUTPUT_NAME"
       - name: Publish Bicep Deployment Result Artifact
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -248,19 +268,22 @@ jobs:
           path: "${{ matrix.matrixSubDirFullPath }}/${{ needs.initiation.outputs.testBicepDeploymentOutputArtifactPrefix }}-${{ matrix.matrixSubDirName }}"
       - name: Deploy Test Terraform Template
         shell: pwsh
+        env:
+          AES_ENCRYPTION_KEY: ${{ secrets.AES_ENCRYPTION_KEY }}
+          AES_IV: ${{ secrets.AES_IV }}
         run: |
-          ./${{ env.testTFDeploymentDestroyScriptPath }} `
-            -TestConfigFilePath '${{ matrix.matrixSubDirRelativePath }}/${{ needs.initiation.outputs.testLocalConfigFileName }}' `
-            -terraformPath '${{ matrix.matrixSubDirRelativePath }}/${{ needs.initiation.outputs.testTerraformDirectoryName }}' `
-            -tfBackendConfigFileName 'backend-${{ github.run_id }}.tf' `
+          & "./$env:testTFDeploymentDestroyScriptPath" `
+            -TestConfigFilePath "$env:TEST_RELATIVE_PATH/$env:LOCAL_CONFIG_NAME" `
+            -terraformPath "$env:TEST_RELATIVE_PATH/$env:TERRAFORM_DIRECTORY_NAME" `
+            -tfBackendConfigFileName "backend-$env:GITHUB_RUN_ID.tf" `
             -tfAction 'apply' `
-            -tfBackendStateFileDirectory '${{ runner.temp }}/${{ matrix.matrixSubDirName }}-tfstate-${{ github.run_id }}' `
-            -tfStateFileName '${{ needs.initiation.outputs.testTerraformStateFileName }}' `
-            -tfEncryptedStateFileName '${{ needs.initiation.outputs.testTerraformEncryptedStateFileName }}' `
-            -deploymentResultFileName '${{ needs.initiation.outputs.testDeploymentOutputFileName }}' `
+            -tfBackendStateFileDirectory "$env:RUNNER_TEMP/$env:TEST_NAME-tfstate-$env:GITHUB_RUN_ID" `
+            -tfStateFileName $env:TERRAFORM_STATE_NAME `
+            -tfEncryptedStateFileName $env:TERRAFORM_ENCRYPTED_STATE_NAME `
+            -deploymentResultFileName $env:DEPLOYMENT_OUTPUT_NAME `
             -uninitializeTerraform 'true' `
-            -aesEncryptionKey '${{ secrets.AES_ENCRYPTION_KEY }}' `
-            -aesIV '${{ secrets.AES_IV }}'
+            -aesEncryptionKey $env:AES_ENCRYPTION_KEY `
+            -aesIV $env:AES_IV
       - name: Publish Terraform Deployment Result Artifact
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -298,10 +321,12 @@ jobs:
       - name: Initiate Policy Compliance Scan
         if: needs.getTestConfigs.outputs.runComplianceScan == 'true'
         shell: pwsh
+        env:
+          COMPLIANCE_SCAN_SUB_NAMES: ${{ needs.getTestConfigs.outputs.complianceScanSubNames }}
         run: |
-          ./${{ env.complianceScanScriptPath }} `
-            -testGlobalConfigFilePath '${{ env.testGlobalConfigFilePath }}' `
-            -complianceScanSubNames '${{ needs.getTestConfigs.outputs.complianceScanSubNames }}'
+          & "./$env:complianceScanScriptPath" `
+            -testGlobalConfigFilePath $env:testGlobalConfigFilePath `
+            -complianceScanSubNames $env:COMPLIANCE_SCAN_SUB_NAMES
 
   # ──────────────────────────────────────────
   # Wait after template deployment for policy
@@ -324,9 +349,11 @@ jobs:
     steps:
       - name: "Wait ${{ needs.getTestConfigs.outputs.testDelayStartMinutes }} min for initial evaluation"
         shell: pwsh
+        env:
+          DELAY_MINUTES: ${{ needs.getTestConfigs.outputs.testDelayStartMinutes }}
         run: |
-          Write-Output "::group::Waiting ${{ needs.getTestConfigs.outputs.testDelayStartMinutes }} minutes for Initial Policy Evaluation"
-          $delayMinutes = '${{ needs.getTestConfigs.outputs.testDelayStartMinutes }}'
+          Write-Output "::group::Waiting $env:DELAY_MINUTES minutes for Initial Policy Evaluation"
+          $delayMinutes = $env:DELAY_MINUTES
           $now = "$([DateTime]::UtcNow.ToString('u')) UTC"
           if ($delayMinutes -match '^\d+$' -and [int]$delayMinutes -gt 0) {
             Write-Output "[$now]: Waiting $delayMinutes minutes for policy evaluation..."
@@ -354,6 +381,13 @@ jobs:
       - delayAfterTemplateDeployment
     env:
       AZURE_CREDENTIALS: ${{ secrets.POLICY_DEV_MG_OWNER }}
+      TEST_RELATIVE_PATH: ${{ matrix.matrixSubDirRelativePath }}
+      TEST_FULL_PATH: ${{ matrix.matrixSubDirFullPath }}
+      TEST_NAME: ${{ matrix.matrixSubDirName }}
+      BICEP_ARTIFACT_PREFIX: ${{ needs.initiation.outputs.testBicepDeploymentOutputArtifactPrefix }}
+      TERRAFORM_ARTIFACT_PREFIX: ${{ needs.initiation.outputs.testTerraformDeploymentOutputArtifactPrefix }}
+      DEPLOYMENT_OUTPUT_NAME: ${{ needs.initiation.outputs.testDeploymentOutputFileName }}
+      TEST_SCRIPT_NAME: ${{ needs.initiation.outputs.testScriptName }}
     strategy:
       fail-fast: false
       matrix:
@@ -371,7 +405,7 @@ jobs:
       - name: Install AzResourceTest Module
         shell: pwsh
         run: |
-          ./${{ env.installPSModuleScriptPath }} `
+          & "./$env:installPSModuleScriptPath" `
             -modules 'AzResourceTest@2.0.3' `
             -repoName 'PSGallery' `
             -maxRetry 3 `
@@ -379,8 +413,8 @@ jobs:
       - name: Install Bicep CLI
         shell: pwsh
         run: |
-          ./${{ env.installBicepScriptPath }} `
-            -desiredVersion '${{ env.preferredBicepCliVersion }}'
+          & "./$env:installBicepScriptPath" `
+            -desiredVersion $env:preferredBicepCliVersion
       - name: Install Terraform
         uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
@@ -399,15 +433,15 @@ jobs:
         id: parseBicepDeploymentResult
         shell: pwsh
         run: |
-          ./${{ env.testDeploymentParseResultScriptPath }} `
-            -jsonFilePath '${{ matrix.matrixSubDirFullPath }}/${{ needs.initiation.outputs.testBicepDeploymentOutputArtifactPrefix }}-${{ matrix.matrixSubDirName }}/${{ needs.initiation.outputs.testDeploymentOutputFileName }}' `
+          & "./$env:testDeploymentParseResultScriptPath" `
+            -jsonFilePath "$env:TEST_FULL_PATH/$env:BICEP_ARTIFACT_PREFIX-$env:TEST_NAME/$env:DEPLOYMENT_OUTPUT_NAME" `
             -overallJsonVariableName 'bicepDeploymentResult'
       - name: "Parse Terraform Deployment Result - ${{ matrix.matrixSubDirName }}"
         id: parseTerraformDeploymentResult
         shell: pwsh
         run: |
-          ./${{ env.testDeploymentParseResultScriptPath }} `
-            -jsonFilePath '${{ matrix.matrixSubDirFullPath }}/${{ needs.initiation.outputs.testTerraformDeploymentOutputArtifactPrefix }}-${{ matrix.matrixSubDirName }}/${{ needs.initiation.outputs.testDeploymentOutputFileName }}' `
+          & "./$env:testDeploymentParseResultScriptPath" `
+            -jsonFilePath "$env:TEST_FULL_PATH/$env:TERRAFORM_ARTIFACT_PREFIX-$env:TEST_NAME/$env:DEPLOYMENT_OUTPUT_NAME" `
             -overallJsonVariableName 'terraformDeploymentResult'
       - name: "Resource Test - ${{ matrix.matrixSubDirName }}"
         shell: pwsh
@@ -417,7 +451,7 @@ jobs:
           outputFilePath: "${{ matrix.matrixSubDirRelativePath }}/${{ needs.initiation.outputs.testOutputFilePrefix }}-${{ matrix.matrixSubDirName }}.XML"
           outputFormat: ${{ needs.initiation.outputs.testOutputFormat }}
         run: |
-          ./${{ matrix.matrixSubDirRelativePath }}/${{ needs.initiation.outputs.testScriptName }}
+          & "./$env:TEST_RELATIVE_PATH/$env:TEST_SCRIPT_NAME"
       - name: "Process Test Results - ${{ matrix.matrixSubDirName }}"
         if: always()
         uses: $/.github/actions/templates/parse-pester-results
@@ -445,6 +479,16 @@ jobs:
       - runTests
     env:
       AZURE_CREDENTIALS: ${{ secrets.POLICY_DEV_MG_OWNER }}
+      TEST_RELATIVE_PATH: ${{ matrix.matrixSubDirRelativePath }}
+      TEST_FULL_PATH: ${{ matrix.matrixSubDirFullPath }}
+      TEST_NAME: ${{ matrix.matrixSubDirName }}
+      LOCAL_CONFIG_NAME: ${{ needs.initiation.outputs.testLocalConfigFileName }}
+      TERRAFORM_DIRECTORY_NAME: ${{ needs.initiation.outputs.testTerraformDirectoryName }}
+      BICEP_ARTIFACT_PREFIX: ${{ needs.initiation.outputs.testBicepDeploymentOutputArtifactPrefix }}
+      TERRAFORM_ARTIFACT_PREFIX: ${{ needs.initiation.outputs.testTerraformDeploymentOutputArtifactPrefix }}
+      DEPLOYMENT_OUTPUT_NAME: ${{ needs.initiation.outputs.testDeploymentOutputFileName }}
+      TERRAFORM_STATE_NAME: ${{ needs.initiation.outputs.testTerraformStateFileName }}
+      TERRAFORM_ENCRYPTED_STATE_NAME: ${{ needs.initiation.outputs.testTerraformEncryptedStateFileName }}
     strategy:
       fail-fast: false
       matrix:
@@ -478,8 +522,8 @@ jobs:
         id: parseBicepDeploymentResult
         shell: pwsh
         run: |
-          ./${{ env.testDeploymentParseResultScriptPath }} `
-            -jsonFilePath '${{ matrix.matrixSubDirFullPath }}/${{ needs.initiation.outputs.testBicepDeploymentOutputArtifactPrefix }}-${{ matrix.matrixSubDirName }}/${{ needs.initiation.outputs.testDeploymentOutputFileName }}' `
+          & "./$env:testDeploymentParseResultScriptPath" `
+            -jsonFilePath "$env:TEST_FULL_PATH/$env:BICEP_ARTIFACT_PREFIX-$env:TEST_NAME/$env:DEPLOYMENT_OUTPUT_NAME" `
             -overallJsonVariableName 'bicepDeploymentResult'
       - name: "Remove Bicep Test Resources - ${{ matrix.matrixSubDirName }}"
         if: >-
@@ -490,18 +534,21 @@ jobs:
           bicepDeploymentResult: ${{ steps.parseBicepDeploymentResult.outputs.bicepDeploymentResult }}
         run: |
           $ErrorActionPreference = 'Stop'
-          ./${{ env.testResourceDeleteScriptPath }}
+          & "./$env:testResourceDeleteScriptPath"
       - name: "Remove Test Terraform Resources - ${{ matrix.matrixSubDirName }}"
         shell: pwsh
+        env:
+          AES_ENCRYPTION_KEY: ${{ secrets.AES_ENCRYPTION_KEY }}
+          AES_IV: ${{ secrets.AES_IV }}
         run: |
-          ./${{ env.testTFDeploymentDestroyScriptPath }} `
-            -TestConfigFilePath '${{ matrix.matrixSubDirRelativePath }}/${{ needs.initiation.outputs.testLocalConfigFileName }}' `
-            -terraformPath '${{ matrix.matrixSubDirRelativePath }}/${{ needs.initiation.outputs.testTerraformDirectoryName }}' `
-            -tfBackendConfigFileName 'backend-${{ github.run_id }}.tf' `
+          & "./$env:testTFDeploymentDestroyScriptPath" `
+            -TestConfigFilePath "$env:TEST_RELATIVE_PATH/$env:LOCAL_CONFIG_NAME" `
+            -terraformPath "$env:TEST_RELATIVE_PATH/$env:TERRAFORM_DIRECTORY_NAME" `
+            -tfBackendConfigFileName "backend-$env:GITHUB_RUN_ID.tf" `
             -tfAction 'destroy' `
-            -tfBackendStateFileDirectory '${{ runner.temp }}/${{ matrix.matrixSubDirName }}-tfstate-${{ github.run_id }}/${{ needs.initiation.outputs.testTerraformDeploymentOutputArtifactPrefix }}-${{ matrix.matrixSubDirName }}' `
-            -tfStateFileName '${{ needs.initiation.outputs.testTerraformStateFileName }}' `
-            -tfEncryptedStateFileName '${{ needs.initiation.outputs.testTerraformEncryptedStateFileName }}' `
+            -tfBackendStateFileDirectory "$env:RUNNER_TEMP/$env:TEST_NAME-tfstate-$env:GITHUB_RUN_ID/$env:TERRAFORM_ARTIFACT_PREFIX-$env:TEST_NAME" `
+            -tfStateFileName $env:TERRAFORM_STATE_NAME `
+            -tfEncryptedStateFileName $env:TERRAFORM_ENCRYPTED_STATE_NAME `
             -uninitializeTerraform 'true' `
-            -aesEncryptionKey '${{ secrets.AES_ENCRYPTION_KEY }}' `
-            -aesIV '${{ secrets.AES_IV }}'
+            -aesEncryptionKey $env:AES_ENCRYPTION_KEY `
+            -aesIV $env:AES_IV
